@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Все поздравления</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="9" width="38" height="28" rx="6" fill="#fff"/><path d="M3 13l19 13 19-13" fill="none" stroke="#c3123f" stroke-width="3"/><circle cx="34" cy="10" r="7" fill="#ffc83a"/><path d="M31.5 7.5v5l4-2.5z" fill="#8c0b2c"/></svg>
+    <h1>Видеопоздравления</h1>
+  </div>
+  <nav>
+    <a href="./">Записать поздравление</a>
+    <a href="watch.html" aria-current="page">Смотреть все</a>
+  </nav>
+</header>
+
+<main>
+  <div class="head">
+    <div>
+      <h2>Все поздравления</h2>
+      <p class="count" id="count">Загружаем…</p>
+    </div>
+    <label>Найти по имени
+      <input type="search" id="q" placeholder="Кому или от кого">
+    </label>
+  </div>
+  <div class="wall" id="wall"></div>
+</main>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let items = [], loaded = false, sig = '';
+
+const fmt = ts => new Date(ts).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+function plural(n){ const a=n%10,b=n%100; return a===1&&b!==11?'поздравление':(a>=2&&a<=4&&(b<10||b>=20)?'поздравления':'поздравлений'); }
+
+function render(){
+  const q = $('q').value.trim().toLowerCase();
+  const list = items.filter(x => !q || (x.to_name + ' ' + x.from_name).toLowerCase().includes(q));
+  $('count').textContent = !loaded ? 'Загружаем…' : items.length ? `${items.length} ${plural(items.length)}` + (q ? ` · найдено ${list.length}` : '') : '';
+  if (loaded && !items.length) {
+    $('wall').innerHTML = '<div class="none"><h3>Пока здесь пусто</h3><p>Станьте первым — <a href="./">запишите поздравление</a>.</p></div>';
+    return;
+  }
+  if (loaded && !list.length) { $('wall').innerHTML = `<div class="none"><p>По запросу «${esc(q)}» ничего не нашлось.</p></div>`; return; }
+  $('wall').innerHTML = list.map(x => `
+    <article class="card">
+      <video controls playsinline preload="metadata" src="${esc(VG.videoUrl(x.path))}"></video>
+      <div class="to">${esc(x.to_name)}</div>
+      ${x.msg ? `<p class="msg">${esc(x.msg)}</p>` : ''}
+      <div class="by"><span>от ${esc(x.from_name)}</span><span>${esc(fmt(x.created_at))}</span></div>
+    </article>`).join('');
+}
+
+async function load(){
+  try {
+    if (!VG.ready) { $('count').textContent = 'Сайт ещё не подключён к хранилищу.'; return; }
+    const data = await VG.list();
+    const s = data.map(x => x.id).join();
+    loaded = true;
+    // не перерисовываем, если ничего не изменилось — иначе остановится видео, которое смотрят
+    if (s !== sig || !$('wall').children.length) { sig = s; items = data; render(); }
+  } catch {
+    if (!loaded) $('count').textContent = 'Не удалось загрузить. Обновите страницу.';
+  }
+}
+$('q').addEventListener('input', render);
+load();
+setInterval(() => { if (![...document.querySelectorAll('video')].some(v => !v.paused)) load(); }, 15000);
+}
+</script>
+</body>
+</html>
