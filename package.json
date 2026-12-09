@@ -1,0 +1,13 @@
+{
+  "name": "video-greetings",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Сайт видеопоздравлений: запись и просмотр",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

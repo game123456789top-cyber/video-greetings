@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Управление видео</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.login{max-width:420px;display:grid;gap:16px}
+.login label{font-weight:500;display:grid;gap:6px}
+input[type=password]{font:16px Rubik,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink);width:100%}
+.card .del{margin:0 4px}
+.btn.danger{background:#1d1d1d;color:#fff}
+.btn.danger.sure{background:#d11a2a}
+.card:nth-child(n){transform:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="9" width="38" height="28" rx="6" fill="#fff"/><path d="M3 13l19 13 19-13" fill="none" stroke="#c3123f" stroke-width="3"/><circle cx="34" cy="10" r="7" fill="#ffc83a"/><path d="M31.5 7.5v5l4-2.5z" fill="#8c0b2c"/></svg>
+    <h1>Управление видео</h1>
+  </div>
+  <nav>
+    <a href="/">Записать поздравление</a>
+    <a href="/watch">Смотреть все</a>
+    <a href="/admin" aria-current="page">Управление</a>
+  </nav>
+</header>
+
+<main>
+  <form class="login" id="login">
+    <h2 style="font-size:clamp(24px,3vw,32px)">Вход для администратора</h2>
+    <label>Пароль
+      <input type="password" id="pw" autocomplete="current-password">
+    </label>
+    <div id="lstatus" aria-live="polite"></div>
+    <button class="btn main" type="submit">Войти</button>
+  </form>
+
+  <section id="panel" hidden>
+    <div class="head">
+      <div>
+        <h2>Все видео</h2>
+        <p class="count" id="count"></p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
+        <label>Найти по имени
+          <input type="search" id="q" placeholder="Кому или от кого">
+        </label>
+        <button class="btn ghost" id="logout" type="button">Выйти</button>
+      </div>
+    </div>
+    <div id="status" aria-live="polite" style="margin-bottom:16px"></div>
+    <div class="wall" id="wall"></div>
+  </section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = ts => new Date(ts).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+let pw = '', items = [];
+try { pw = sessionStorage.getItem('vp-admin') || ''; } catch {}
+
+const note = (el, text, kind) => { $(el).innerHTML = text ? `<div class="note ${kind || ''}">${esc(text)}</div>` : ''; };
+
+async function check(p){
+  const r = await fetch('/api/admin/check', { method: 'POST', headers: { 'X-Admin-Password': p } });
+  if (r.ok) return null;
+  try { return (await r.json()).error; } catch { return 'Ошибка ' + r.status; }
+}
+async function enter(){
+  $('login').hidden = true; $('panel').hidden = false;
+  await load();
+}
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const p = $('pw').value;
+  if (!p) return;
+  note('lstatus', 'Проверяем…');
+  const err = await check(p).catch(() => 'Нет связи с сервером.');
+  if (err) { note('lstatus', err, 'err'); return; }
+  pw = p; try { sessionStorage.setItem('vp-admin', p); } catch {}
+  $('pw').value = ''; note('lstatus', '');
+  enter();
+};
+$('logout').onclick = () => {
+  pw = ''; try { sessionStorage.removeItem('vp-admin'); } catch {}
+  $('panel').hidden = true; $('login').hidden = false;
+};
+
+async function load(){
+  try { items = await (await fetch('/api/videos', { cache: 'no-store' })).json(); render(); }
+  catch { note('status', 'Не удалось загрузить список.', 'err'); }
+}
+function render(){
+  const q = $('q').value.trim().toLowerCase();
+  const list = items.filter(x => !q || (x.to + ' ' + x.from).toLowerCase().includes(q));
+  $('count').textContent = `Всего: ${items.length}` + (q ? ` · найдено ${list.length}` : '');
+  $('wall').innerHTML = list.length ? list.map(x => `
+    <article class="card" data-id="${esc(x.id)}">
+      <video controls playsinline preload="metadata" src="/videos/${encodeURIComponent(x.file)}"></video>
+      <div class="to">${esc(x.to)}</div>
+      ${x.msg ? `<p class="msg">${esc(x.msg)}</p>` : ''}
+      <div class="by"><span>от ${esc(x.from)}</span><span>${esc(fmt(x.createdAt))}</span></div>
+      <button class="btn danger del" type="button">Удалить</button>
+    </article>`).join('') : '<div class="none"><p>Видео нет.</p></div>';
+}
+$('q').addEventListener('input', render);
+
+// Удаление в два нажатия: первое спрашивает «Точно удалить?», второе удаляет
+$('wall').addEventListener('click', async e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  const card = b.closest('.card'), id = card.dataset.id;
+  if (!b.classList.contains('sure')) {
+    document.querySelectorAll('.del.sure').forEach(x => { x.classList.remove('sure'); x.textContent = 'Удалить'; });
+    b.classList.add('sure'); b.textContent = 'Точно удалить? Нажмите ещё раз';
+    return;
+  }
+  b.disabled = true; b.textContent = 'Удаляем…';
+  try {
+    const r = await fetch('/api/videos/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'X-Admin-Password': pw } });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401) { $('logout').click(); note('lstatus', 'Пароль сменился — войдите снова.', 'err'); return; }
+    if (!r.ok && r.status !== 404) throw new Error(d.error || 'Ошибка ' + r.status);
+    items = items.filter(x => x.id !== id);
+    render(); note('status', 'Видео удалено.', 'ok');
+  } catch (err) {
+    b.disabled = false; b.classList.remove('sure'); b.textContent = 'Удалить';
+    note('status', 'Не получилось удалить: ' + err.message, 'err');
+  }
+});
+
+if (pw) check(pw).then(err => { if (!err) enter(); else { try { sessionStorage.removeItem('vp-admin'); } catch {} pw = ''; } }).catch(() => {});
+}
+</script>
+</body>
+</html>

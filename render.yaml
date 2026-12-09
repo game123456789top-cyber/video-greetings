@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: video-greetings
+    runtime: node
+    plan: starter            # постоянный диск есть только на платных тарифах
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: ADMIN_PASSWORD   # Render попросит ввести пароль при создании
+        sync: false
+    disk:
+      name: videos
+      mountPath: /var/data
+      sizeGB: 5
