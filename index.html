@@ -22,13 +22,14 @@
 <main class="rec">
   <div class="post">
     <div class="stamp" aria-hidden="true">♥</div>
-    <div class="frame">
+    <div class="frame" id="frame">
       <div class="empty" id="empty">
-        <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><rect x="8" y="26" width="58" height="44" rx="10" fill="#fff"/><path d="M66 42l22-12v36L66 54z" fill="#ffc83a"/><circle cx="37" cy="48" r="12" fill="#c3123f"/><circle cx="37" cy="48" r="5" fill="#fff"/></svg>
+        <svg width="80" height="80" viewBox="0 0 96 96" aria-hidden="true"><rect x="8" y="26" width="58" height="44" rx="10" fill="#fff"/><path d="M66 42l22-12v36L66 54z" fill="#ffc83a"/><circle cx="37" cy="48" r="12" fill="#c3123f"/><circle cx="37" cy="48" r="5" fill="#fff"/></svg>
         <p id="emptyText">Включите камеру и запишите поздравление</p>
       </div>
       <video id="live" class="mirror" autoplay muted playsinline hidden></video>
-      <video id="preview" controls playsinline hidden></video>
+      <video id="preview" playsinline loop hidden aria-label="Ваше видео: нажмите, чтобы посмотреть"></video>
+      <div class="tap" id="tap" hidden><span><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></span></div>
       <div class="rec-dot" id="dot" hidden>0:00</div>
     </div>
     <div class="pick">
@@ -51,6 +52,13 @@
     </label>
     <div id="status" aria-live="polite"></div>
     <button class="btn main" id="send" type="submit" disabled>Отправить поздравление</button>
+    <div class="share">
+      <img src="qr.svg" alt="QR-код со ссылкой на этот сайт" width="200" height="200">
+      <div>
+        <h3>Позовите других гостей</h3>
+        <p>Пусть наведут камеру телефона на код — откроется эта страница.</p>
+      </div>
+    </div>
   </form>
 </main>
 
@@ -66,7 +74,14 @@ try { $('from').value = localStorage.getItem('vp-from') || ''; } catch {}
 
 function status(html, kind){ $('status').innerHTML = html ? `<div class="note ${kind||''}">${html}</div>` : ''; }
 function canSend(){ $('send').disabled = sending || !blob || !$('from').value.trim(); }
-function show(id, on){ $(id).hidden = !on; }
+function show(id, on){
+  $(id).hidden = !on;
+  if (id === 'preview') { if (!on) $('preview').pause(); $('tap').hidden = !on || !$('preview').paused; }
+}
+// Превью-кружок: нажали — играет со звуком, ещё раз — пауза
+$('preview').onclick = () => { const v = $('preview'); v.paused ? v.play().catch(() => {}) : v.pause(); };
+$('preview').onplay = () => { $('tap').hidden = true; };
+$('preview').onpause = () => { $('tap').hidden = $('preview').hidden; };
 function pickType(){
   const opts = ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
   return opts.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
@@ -86,7 +101,7 @@ $('camOn').onclick = async () => {
     status('Этот браузер не умеет записывать видео. Нажмите «Загрузить готовое видео».', 'err'); return;
   }
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true });
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 }, aspectRatio: { ideal: 1 } }, audio: true });
   } catch (e) {
     status('Нет доступа к камере. Разрешите камеру и микрофон в настройках браузера или загрузите готовое видео.', 'err'); return;
   }
@@ -106,13 +121,13 @@ $('recBtn').onclick = () => {
   catch { rec = new MediaRecorder(stream); }
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   rec.onstop = () => {
-    clearInterval(tick); show('dot', false);
+    clearInterval(tick); show('dot', false); $('frame').classList.remove('recording');
     const t = (rec.mimeType || type || 'video/webm').split(';')[0];
     setBlob(new Blob(chunks, { type: t }));
   };
   rec.start(1000);
   t0 = Date.now();
-  $('dot').textContent = '0:00'; show('dot', true);
+  $('dot').textContent = '0:00'; show('dot', true); $('frame').classList.add('recording');
   tick = setInterval(() => {
     const s = Math.floor((Date.now() - t0) / 1000);
     $('dot').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -124,7 +139,6 @@ $('stopBtn').onclick = () => { if (rec && rec.state !== 'inactive') rec.stop(); 
 $('again').onclick = () => {
   blob = null; canSend();
   show('preview', false); show('again', false); show('live', true); show('recBtn', true);
-  $('preview').pause();
 };
 
 $('file').onchange = e => {

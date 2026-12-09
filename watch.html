@@ -54,7 +54,12 @@ function render(){
   if (loaded && !list.length) { $('wall').innerHTML = `<div class="none"><p>По запросу «${esc(q)}» ничего не нашлось.</p></div>`; return; }
   $('wall').innerHTML = list.map(x => `
     <article class="card">
-      <video controls playsinline preload="metadata" src="${esc(VG.videoUrl(x.path))}"></video>
+      <button class="bubble" type="button" aria-label="Воспроизвести поздравление от ${esc(x.from_name)}">
+        <video playsinline preload="metadata" src="${esc(VG.videoUrl(x.path))}#t=0.1"></video>
+        <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="48"/><circle class="fg" cx="50" cy="50" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg>
+        <span class="tap"><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></span>
+        <span class="dur"></span>
+      </button>
       <div class="to">от ${esc(x.from_name)}</div>
       ${x.msg ? `<p class="msg">${esc(x.msg)}</p>` : ''}
       <div class="by"><span>${esc(fmt(x.created_at))}</span></div>
@@ -74,6 +79,44 @@ async function load(){
   }
 }
 $('q').addEventListener('input', render);
+
+// Видеокружки как в Telegram: нажатие — играть со звуком / пауза, играет только один
+const C = 301.6;
+const mmss = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '';
+function dur(v){
+  // у видео, записанных в браузере (webm), длительность часто неизвестна — узнаём её перемоткой в конец
+  if (isFinite(v.duration)) return v.duration;
+  if (!v.dataset.probing) {
+    v.dataset.probing = '1';
+    v.addEventListener('durationchange', function f(){ if (isFinite(v.duration)) { v.removeEventListener('durationchange', f); v.currentTime = 0.1; paint(v); } });
+    v.currentTime = 1e7;
+  }
+  return NaN;
+}
+function paint(v){
+  const b = v.closest('.bubble'), d = dur(v);
+  const p = isFinite(d) && d > 0 ? Math.min(1, v.currentTime / d) : 0;
+  b.querySelector('.fg').style.strokeDashoffset = C * (1 - (v.paused && v.currentTime < 0.2 ? 0 : p));
+  b.querySelector('.dur').textContent = mmss(v.paused && v.currentTime < 0.2 ? d : d - v.currentTime);
+}
+$('wall').addEventListener('click', e => {
+  const b = e.target.closest('.bubble'); if (!b) return;
+  const v = b.querySelector('video');
+  if (v.paused) {
+    document.querySelectorAll('.bubble video').forEach(o => { if (o !== v) o.pause(); });
+    if (v.ended || (isFinite(v.duration) && v.currentTime >= v.duration - 0.1)) v.currentTime = 0;
+    v.muted = false; v.play().catch(() => {});
+  } else v.pause();
+});
+['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata'].forEach(t => $('wall').addEventListener(t, e => {
+  const v = e.target; if (!(v instanceof HTMLVideoElement)) return;
+  const b = v.closest('.bubble');
+  b.classList.toggle('playing', !v.paused && !v.ended);
+  b.setAttribute('aria-label', (v.paused ? 'Воспроизвести' : 'Пауза') + b.getAttribute('aria-label').replace(/^\S+/, ''));
+  if (t === 'ended') { v.currentTime = 0.1; }
+  paint(v);
+}, true));
+
 load();
 setInterval(() => { if (![...document.querySelectorAll('video')].some(v => !v.paused)) load(); }, 15000);
 }
