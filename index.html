@@ -23,7 +23,7 @@
   <div class="post">
     <div class="bday">
     <!-- Праздничное оформление вокруг кружка: надпись по дуге, шарики, подарки, конфетти -->
-    <svg class="bday-art" viewBox="0 0 520 536" aria-hidden="true">
+    <svg class="bday-art" viewBox="0 0 520 570" aria-hidden="true">
       <defs>
         <path id="arcTop" d="M 14 300 A 246 246 0 0 1 506 300"/>
         <g id="balloon"><path d="M0 34 q-7 16 3 30 q8 12 -3 26" fill="none" stroke="#b9a0a7" stroke-width="1.6"/><ellipse cx="0" cy="0" rx="22" ry="27"/><ellipse cx="-8" cy="-10" rx="5" ry="9" fill="#fff" opacity=".4"/><path d="M-4 26h8l-4 7z"/></g>
@@ -37,6 +37,31 @@
       <use href="#gift" x="46" y="498" fill="#c3123f"/>
       <use href="#gift" x="474" y="500" fill="#12a096" transform="rotate(-8 474 500)"/>
       <g class="conf"></g>
+      <!-- серпантин от шариков -->
+      <path d="M8 150 q14 10 4 24 t6 26 t-4 26" fill="none" stroke="#ff7aa8" stroke-width="3" stroke-linecap="round"/>
+      <path d="M512 150 q-14 10 -4 24 t-6 26 t4 26" fill="none" stroke="#ffc83a" stroke-width="3" stroke-linecap="round"/>
+      <!-- мерцающие звёздочки -->
+      <g fill="#ffc83a">
+        <path class="twinkle" style="animation-delay:0s" d="M22 262l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+        <path class="twinkle" style="animation-delay:.7s" d="M498 258l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+        <path class="twinkle" style="animation-delay:1.4s" d="M150 512l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#5a96ff"/>
+        <path class="twinkle" style="animation-delay:2.1s" d="M372 514l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#ff7aa8"/>
+        <path class="twinkle" style="animation-delay:1s" d="M260 6l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#12a096"/>
+      </g>
+      <!-- торт со свечками внизу кружка -->
+      <g class="cake" transform="translate(260 548)">
+        <ellipse cx="0" cy="18" rx="46" ry="6" fill="#000" opacity=".15"/>
+        <rect x="-40" y="-4" width="80" height="22" rx="5" fill="#fff" stroke="#f0d6dc" stroke-width="2"/>
+        <path d="M-40 2 q6.7 7 13.3 0 t13.3 0 t13.3 0 t13.3 0 t13.3 0 t13.3 0" fill="none" stroke="#ff7aa8" stroke-width="4" stroke-linecap="round"/>
+        <rect x="-30" y="-22" width="60" height="19" rx="4" fill="#ffc83a"/>
+        <path d="M-30 -14 q5 5 10 0 t10 0 t10 0 t10 0 t10 0 t10 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <rect x="-16" y="-38" width="5" height="16" rx="2" fill="#5a96ff"/>
+        <rect x="-2.5" y="-40" width="5" height="18" rx="2" fill="#12a096"/>
+        <rect x="11" y="-38" width="5" height="16" rx="2" fill="#c3123f"/>
+        <path class="flame" d="M-13.5 -48 q4 5 0 8 q-4 -3 0 -8z" fill="#ff9b2f"/>
+        <path class="flame" style="animation-delay:.2s" d="M0 -50 q4 5 0 8 q-4 -3 0 -8z" fill="#ff9b2f"/>
+        <path class="flame" style="animation-delay:.4s" d="M13.5 -48 q4 5 0 8 q-4 -3 0 -8z" fill="#ff9b2f"/>
+      </g>
     </svg>
     <div class="frame" id="frame">
       <div class="empty" id="empty">
@@ -92,7 +117,8 @@ const PARTY = ['#ffc83a', '#ff7aa8', '#12a096', '#5a96ff', '#c3123f'];
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   let html = '';
   for (let i = 0; i < 46; i++) {
-    const a = (-15 + rnd() * 210) * Math.PI / 180;   // от правого бока через низ к левому
+    let deg = -15 + rnd() * 210; if (deg > 72 && deg < 108) deg += deg < 90 ? -14 : 14;   // от правого бока через низ к левому, мимо торта
+    const a = deg * Math.PI / 180;
     const r = 238 + rnd() * 20;
     const x = (260 + r * Math.cos(a)).toFixed(1), y = (300 + r * Math.sin(a)).toFixed(1), c = PARTY[i % PARTY.length];
     html += i % 3 ? `<rect x="${x}" y="${y}" width="9" height="4" rx="1.5" fill="${c}" transform="rotate(${(rnd() * 180).toFixed(0)} ${x} ${y})"/>`

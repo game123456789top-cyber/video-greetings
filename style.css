@@ -22,11 +22,16 @@ main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px)}
 .post{background:var(--card);border-radius:22px;padding:14px;box-shadow:0 18px 40px -18px rgba(140,11,44,.45);border:1px solid var(--line);position:relative}
 /* Кружок, как видеосообщение в Telegram, в праздничной обёртке ко дню рождения.
    .bday — 520×536 условных единиц: кружок 440 по центру (260; 300), вокруг надпись, шарики, подарки */
-.bday{position:relative;width:min(100%,520px);margin:0 auto;padding:15.385% 7.692% 3.077%}
-.bday-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.bday{position:relative;width:min(100%,520px);margin:0 auto;padding:15.385% 7.692% 9.615%}
+.bday-art{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;pointer-events:none}
 .arc-text{font:800 28px Unbounded,Rubik,sans-serif;fill:var(--berry);letter-spacing:1px}
 .sway{animation:sway 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes sway{50%{transform:translateY(-7px) rotate(3deg)}}
+.twinkle{animation:twinkle 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.6)}}
+.flame{animation:flame .6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes flame{to{transform:scale(.8,1.15) rotate(4deg)}}
+.bday + .pick{margin-top:34px}
 .frame{aspect-ratio:1/1;width:100%;border-radius:50%;border:10px solid transparent;background:linear-gradient(160deg,var(--deep),var(--berry)) padding-box,conic-gradient(#ffc83a,#ff7aa8,#c3123f,#5a96ff,#12a096,#ffc83a) border-box;display:grid;place-items:center;overflow:hidden;position:relative;box-shadow:0 18px 40px -12px rgba(140,11,44,.5);transform:translateZ(0)}
 .frame.recording{background:linear-gradient(160deg,var(--deep),var(--berry)) padding-box,linear-gradient(#ff3b3b,#ff3b3b) border-box}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
@@ -85,7 +90,7 @@ textarea{min-height:110px;resize:vertical}
 @media(max-width:420px){.share{flex-direction:column;text-align:center}}
 .none{text-align:center;padding:48px 16px;color:var(--mut);grid-column:1/-1}
 .none h3{color:var(--ink);font-size:22px;margin-bottom:10px}
-@media(prefers-reduced-motion:reduce){.sway{animation:none}.rec-dot::before{animation:none}.bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){.sway,.twinkle,.flame{animation:none}.rec-dot::before{animation:none}.bar i{transition:none}}
 @media(max-width:760px){.rec{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.wall{grid-template-columns:minmax(0,1fr)}.bubble{width:min(100%,300px)}}
 @media(max-width:600px){.head>*{flex:1 1 100%}nav a{padding:10px 14px}.head label{max-width:none}}
