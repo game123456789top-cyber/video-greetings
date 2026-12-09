@@ -26,7 +26,7 @@
       <p class="count" id="count">Загружаем…</p>
     </div>
     <label>Найти по имени
-      <input type="search" id="q" placeholder="Кому или от кого">
+      <input type="search" id="q" placeholder="Имя">
     </label>
   </div>
   <div class="wall" id="wall"></div>
@@ -45,7 +45,7 @@ function plural(n){ const a=n%10,b=n%100; return a===1&&b!==11?'поздравл
 
 function render(){
   const q = $('q').value.trim().toLowerCase();
-  const list = items.filter(x => !q || (x.to_name + ' ' + x.from_name).toLowerCase().includes(q));
+  const list = items.filter(x => !q || (x.from_name || '').toLowerCase().includes(q));
   $('count').textContent = !loaded ? 'Загружаем…' : items.length ? `${items.length} ${plural(items.length)}` + (q ? ` · найдено ${list.length}` : '') : '';
   if (loaded && !items.length) {
     $('wall').innerHTML = '<div class="none"><h3>Пока здесь пусто</h3><p>Станьте первым — <a href="./">запишите поздравление</a>.</p></div>';
@@ -55,9 +55,9 @@ function render(){
   $('wall').innerHTML = list.map(x => `
     <article class="card">
       <video controls playsinline preload="metadata" src="${esc(VG.videoUrl(x.path))}"></video>
-      <div class="to">${esc(x.to_name)}</div>
+      <div class="to">от ${esc(x.from_name)}</div>
       ${x.msg ? `<p class="msg">${esc(x.msg)}</p>` : ''}
-      <div class="by"><span>от ${esc(x.from_name)}</span><span>${esc(fmt(x.created_at))}</span></div>
+      <div class="by"><span>${esc(fmt(x.created_at))}</span></div>
     </article>`).join('');
 }
 

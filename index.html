@@ -46,14 +46,8 @@
 
   <form id="form" novalidate>
     <h2 style="font-size:clamp(24px,3vw,34px)">Скажите тёплые слова на видео</h2>
-    <label>Кого поздравляете
-      <input type="text" id="to" maxlength="80" placeholder="Например: Маму, Аню, команду">
-    </label>
     <label>Ваше имя
       <input type="text" id="from" maxlength="80" placeholder="Как вас подписать">
-    </label>
-    <label>Пару слов к видео <span class="hint" style="margin:0">необязательно</span>
-      <textarea id="msg" maxlength="500" placeholder="С днём рождения! Желаю…"></textarea>
     </label>
     <div id="status" aria-live="polite"></div>
     <button class="btn main" id="send" type="submit" disabled>Отправить поздравление</button>
@@ -71,7 +65,7 @@ let stream = null, rec = null, chunks = [], blob = null, url = null, t0 = 0, tic
 try { $('from').value = localStorage.getItem('vp-from') || ''; } catch {}
 
 function status(html, kind){ $('status').innerHTML = html ? `<div class="note ${kind||''}">${html}</div>` : ''; }
-function canSend(){ $('send').disabled = sending || !blob || !$('to').value.trim() || !$('from').value.trim(); }
+function canSend(){ $('send').disabled = sending || !blob || !$('from').value.trim(); }
 function show(id, on){ $(id).hidden = !on; }
 function pickType(){
   const opts = ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
@@ -140,7 +134,7 @@ $('file').onchange = e => {
   if (f.size > MAX) { status('Видео больше 50 МБ — выберите покороче.', 'err'); return; }
   status(''); setBlob(f);
 };
-['to', 'from'].forEach(id => $(id).addEventListener('input', canSend));
+$('from').addEventListener('input', canSend);
 
 $('form').onsubmit = e => {
   e.preventDefault();
@@ -156,11 +150,11 @@ $('form').onsubmit = e => {
   VG.upload(path, blob, type, p => {
     if ($('pct')) { $('pct').textContent = p + '%'; $('fill').style.width = p + '%'; }
   })
-  .then(() => VG.add({ to_name: $('to').value.trim(), from_name: $('from').value.trim(), msg: $('msg').value.trim(), path }))
+  .then(() => VG.add({ from_name: $('from').value.trim(), path }))
   .then(() => {
     sending = false;
     status('Готово! Поздравление отправлено. <a href="watch.html">Посмотреть все →</a>', 'ok');
-    blob = null; $('to').value = ''; $('msg').value = '';
+    blob = null;
     show('preview', false); show('again', false);
     if (stream) { show('live', true); show('recBtn', true); } else { show('empty', true); show('camOn', true); }
     canSend();

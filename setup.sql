@@ -5,7 +5,7 @@
 create table if not exists public.greetings (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
-  to_name text not null check (char_length(to_name) between 1 and 80),
+  to_name text not null default '' check (char_length(to_name) <= 80),
   from_name text not null check (char_length(from_name) between 1 and 80),
   msg text not null default '' check (char_length(msg) <= 500),
   path text not null unique check (path ~ '^[a-z0-9]+\.(webm|mp4|mov)$')
