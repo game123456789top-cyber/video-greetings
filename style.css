@@ -1,35 +1,28 @@
-/* День рождения: ягодная шапка с шариками и флажками, конфетти на фоне, видео кружочками. Unbounded + Rubik */
+/* Открытка-конверт: ягодно-красная шапка, белые открытки, жёлтая марка. Unbounded + Rubik */
 :root{color-scheme:light dark;
 --bg:light-dark(#fff7f2,#1a0c12);--ink:light-dark(#2a1018,#fbe9ee);--mut:light-dark(#7a5560,#c9a3ae);
 --berry:light-dark(#c3123f,#e0335c);--deep:light-dark(#8c0b2c,#5e0a22);--sun:#ffc83a;--card:light-dark(#ffffff,#2a141c);
 --line:light-dark(#f0d6dc,#4a2531);--field:light-dark(#fff,#1f0f15)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{min-height:100vh;margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22260%22%20height%3D%22260%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%22117%22%20r%3D%223%22%20fill%3D%22%23ffc83a%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%22220%22%20width%3D%229%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%23ff7aa8%22%20transform%3D%22rotate(74%2016%20220)%22%2F%3E%3Crect%20x%3D%22134%22%20y%3D%22122%22%20width%3D%229%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%2312a096%22%20transform%3D%22rotate(85%20134%20122)%22%2F%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%2260%22%20r%3D%223%22%20fill%3D%22%235a96ff%22%2F%3E%3Crect%20x%3D%2240%22%20y%3D%22100%22%20width%3D%229%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%23c3123f%22%20transform%3D%22rotate(106%2040%20100)%22%2F%3E%3Crect%20x%3D%22212%22%20y%3D%22101%22%20width%3D%229%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%23ffc83a%22%20transform%3D%22rotate(15%20212%20101)%22%2F%3E%3Ccircle%20cx%3D%2259%22%20cy%3D%22189%22%20r%3D%223%22%20fill%3D%22%23ff7aa8%22%2F%3E%3Crect%20x%3D%22144%22%20y%3D%22125%22%20width%3D%229%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%2312a096%22%20transform%3D%22rotate(42%20144%20125)%22%2F%3E%3Crect%20x%3D%2282%22%20y%3D%22204%22%20width%3D%229%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%235a96ff%22%20transform%3D%22rotate(2%2082%20204)%22%2F%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%22149%22%20r%3D%223%22%20fill%3D%22%23c3123f%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%22101%22%20width%3D%229%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%23ffc83a%22%20transform%3D%22rotate(160%208%20101)%22%2F%3E%3Crect%20x%3D%22136%22%20y%3D%2229%22%20width%3D%229%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%23ff7aa8%22%20transform%3D%22rotate(110%20136%2029)%22%2F%3E%3Ccircle%20cx%3D%22245%22%20cy%3D%2285%22%20r%3D%223%22%20fill%3D%22%2312a096%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%22184%22%20width%3D%229%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%235a96ff%22%20transform%3D%22rotate(145%2010%20184)%22%2F%3E%3Crect%20x%3D%22242%22%20y%3D%2277%22%20width%3D%229%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%23c3123f%22%20transform%3D%22rotate(30%20242%2077)%22%2F%3E%3Ccircle%20cx%3D%22205%22%20cy%3D%22242%22%20r%3D%223%22%20fill%3D%22%23ffc83a%22%2F%3E%3C%2Fsvg%3E") repeat;background-size:260px;color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Unbounded,Rubik,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 a{color:var(--berry)}
 .top{background:var(--berry);color:#fff;padding:22px max(5vw,16px) 0;position:relative}
-.top::after{content:"";position:absolute;left:0;right:0;bottom:-30px;height:34px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%2234%22%3E%3Cpath%20d%3D%22M0%203%20Q120%2012%20240%203%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.8%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M8%208%20h44%20l-22%2026z%22%20fill%3D%22%23ffc83a%22%2F%3E%3Cpath%20d%3D%22M68%2011%20h44%20l-22%2026z%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M128%2011%20h44%20l-22%2026z%22%20fill%3D%22%2312a096%22%2F%3E%3Cpath%20d%3D%22M188%208%20h44%20l-22%2026z%22%20fill%3D%22%23ff7aa8%22%2F%3E%3C%2Fsvg%3E") repeat-x;background-size:240px 34px;pointer-events:none;z-index:3;filter:drop-shadow(0 3px 3px rgba(0,0,0,.15))}
-.top{overflow:visible;z-index:2}
-.balloons{position:absolute;right:max(3vw,10px);top:6px;width:clamp(120px,18vw,220px);pointer-events:none}
-.balloons svg{width:100%;height:auto;display:block}
-.bl{animation:bob 4s ease-in-out infinite;transform-box:fill-box}
-@keyframes bob{50%{transform:translateY(-8px) rotate(2deg)}}
-.sub{margin:2px 0 0;opacity:.85;font-weight:500}
-.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.top::after{content:"";position:absolute;inset:auto 0 0 0;height:10px;background:repeating-linear-gradient(90deg,var(--sun) 0 22px,#fff 22px 44px,var(--deep) 44px 66px,#fff 66px 88px)}
 .brand{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto}
-.brand h1{font-size:clamp(24px,4vw,40px)}
+.brand h1{font-size:clamp(22px,3.4vw,32px)}
 .brand svg{flex:none}
 nav{display:flex;gap:8px;max-width:1240px;margin:18px auto 0;padding-bottom:10px;flex-wrap:wrap}
 nav a{color:#fff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:14px 14px 0 0;min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current=page]{background:var(--bg);color:var(--berry)}
 a:focus-visible,button:focus-visible,label.btn:focus-within,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px);padding-top:clamp(48px,5vw,64px)}
+main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px)}
 .rec{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
 .post{background:var(--card);border-radius:22px;padding:14px;box-shadow:0 18px 40px -18px rgba(140,11,44,.45);border:1px solid var(--line);position:relative}
 /* Кружок, как видеосообщение в Telegram */
-.frame{aspect-ratio:1/1;width:min(100%,440px);margin:8px auto 0;border-radius:50%;border:9px solid transparent;background:linear-gradient(160deg,var(--deep),var(--berry)) padding-box,conic-gradient(#ffc83a,#ff7aa8,#c3123f,#5a96ff,#12a096,#ffc83a) border-box;display:grid;place-items:center;overflow:hidden;position:relative;box-shadow:0 18px 40px -12px rgba(140,11,44,.5);transform:translateZ(0)}
-.frame.recording{background:linear-gradient(160deg,var(--deep),var(--berry)) padding-box,linear-gradient(#ff3b3b,#ff3b3b) border-box}
+.frame{aspect-ratio:1/1;width:min(100%,440px);margin:8px auto 0;border-radius:50%;background:linear-gradient(160deg,var(--deep),var(--berry));display:grid;place-items:center;overflow:hidden;position:relative;box-shadow:0 0 0 6px var(--card),0 0 0 10px var(--berry),0 18px 40px -12px rgba(140,11,44,.5);transform:translateZ(0)}
+.frame.recording{box-shadow:0 0 0 6px var(--card),0 0 0 10px #ff3b3b,0 18px 40px -12px rgba(140,11,44,.5)}
 .frame video{width:100%;height:100%;object-fit:cover;background:#000;grid-area:1/1;border-radius:50%}
 #preview{cursor:pointer}
 .tap{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
@@ -71,7 +64,7 @@ textarea{min-height:110px;resize:vertical}
 .bubble svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}
 .ring circle{fill:none;stroke-width:3}
 .ring .bg{stroke:var(--line)}
-.ring .fg{stroke:url(#party);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.ring .fg{stroke:var(--berry);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
 .bubble .tap span{transition:opacity .2s}
 .bubble.playing .tap span{opacity:0}
 .bubble .dur{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:13px;border-radius:10px;padding:2px 8px;pointer-events:none}
@@ -85,7 +78,7 @@ textarea{min-height:110px;resize:vertical}
 @media(max-width:420px){.share{flex-direction:column;text-align:center}}
 .none{text-align:center;padding:48px 16px;color:var(--mut);grid-column:1/-1}
 .none h3{color:var(--ink);font-size:22px;margin-bottom:10px}
-@media(prefers-reduced-motion:reduce){.bl{animation:none}.rec-dot::before{animation:none}.bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){.rec-dot::before{animation:none}.bar i{transition:none}}
 @media(max-width:760px){.rec{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.wall{grid-template-columns:minmax(0,1fr)}.bubble{width:min(100%,300px)}}
-@media(max-width:600px){.head>*{flex:1 1 100%}.balloons{width:96px;opacity:.9}.sub{display:none}nav a{padding:10px 14px}.head label{max-width:none}}
+@media(max-width:600px){nav a{padding:10px 14px}.head label{max-width:none}}
