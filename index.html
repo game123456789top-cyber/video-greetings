@@ -21,7 +21,23 @@
 
 <main class="rec">
   <div class="post">
-    <div class="stamp" aria-hidden="true">♥</div>
+    <div class="bday">
+    <!-- Праздничное оформление вокруг кружка: надпись по дуге, шарики, подарки, конфетти -->
+    <svg class="bday-art" viewBox="0 0 520 536" aria-hidden="true">
+      <defs>
+        <path id="arcTop" d="M 14 300 A 246 246 0 0 1 506 300"/>
+        <g id="balloon"><path d="M0 34 q-7 16 3 30 q8 12 -3 26" fill="none" stroke="#b9a0a7" stroke-width="1.6"/><ellipse cx="0" cy="0" rx="22" ry="27"/><ellipse cx="-8" cy="-10" rx="5" ry="9" fill="#fff" opacity=".4"/><path d="M-4 26h8l-4 7z"/></g>
+        <g id="gift"><rect x="-22" y="-14" width="44" height="32" rx="3"/><rect x="-25" y="-22" width="50" height="10" rx="3" opacity=".85"/><rect x="-3.5" y="-22" width="7" height="40" fill="#fff"/><path d="M0-22c-9-12-20-3-8 0zM0-22c9-12 20-3 8 0z" fill="none" stroke="#fff" stroke-width="3"/></g>
+      </defs>
+      <text class="arc-text"><textPath href="#arcTop" startOffset="50%" text-anchor="middle">С ДНЁМ РОЖДЕНИЯ!</textPath></text>
+      <g class="sway" style="animation-delay:0s"><use href="#balloon" x="38" y="70" fill="#ffc83a"/></g>
+      <g class="sway" style="animation-delay:1.2s"><use href="#balloon" x="84" y="40" fill="#ff7aa8"/></g>
+      <g class="sway" style="animation-delay:.6s"><use href="#balloon" x="482" y="66" fill="#5a96ff"/></g>
+      <g class="sway" style="animation-delay:1.8s"><use href="#balloon" x="436" y="38" fill="#12a096"/></g>
+      <use href="#gift" x="46" y="498" fill="#c3123f"/>
+      <use href="#gift" x="474" y="500" fill="#12a096" transform="rotate(-8 474 500)"/>
+      <g class="conf"></g>
+    </svg>
     <div class="frame" id="frame">
       <div class="empty" id="empty">
         <svg width="80" height="80" viewBox="0 0 96 96" aria-hidden="true"><rect x="8" y="26" width="58" height="44" rx="10" fill="#fff"/><path d="M66 42l22-12v36L66 54z" fill="#ffc83a"/><circle cx="37" cy="48" r="12" fill="#c3123f"/><circle cx="37" cy="48" r="5" fill="#fff"/></svg>
@@ -31,6 +47,7 @@
       <video id="preview" playsinline loop hidden aria-label="Ваше видео: нажмите, чтобы посмотреть"></video>
       <div class="tap" id="tap" hidden><span><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></span></div>
       <div class="rec-dot" id="dot" hidden>0:00</div>
+    </div>
     </div>
     <div class="pick">
       <button class="btn main" id="camOn" type="button">Включить камеру</button>
@@ -68,6 +85,41 @@
 {
 const $ = id => document.getElementById(id);
 const MAX = 50 * 1024 * 1024, LIMIT = 120;
+
+// Конфетти вокруг кружка (по бокам и снизу, надпись сверху не трогаем)
+const PARTY = ['#ffc83a', '#ff7aa8', '#12a096', '#5a96ff', '#c3123f'];
+{
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  let html = '';
+  for (let i = 0; i < 46; i++) {
+    const a = (-15 + rnd() * 210) * Math.PI / 180;   // от правого бока через низ к левому
+    const r = 238 + rnd() * 20;
+    const x = (260 + r * Math.cos(a)).toFixed(1), y = (300 + r * Math.sin(a)).toFixed(1), c = PARTY[i % PARTY.length];
+    html += i % 3 ? `<rect x="${x}" y="${y}" width="9" height="4" rx="1.5" fill="${c}" transform="rotate(${(rnd() * 180).toFixed(0)} ${x} ${y})"/>`
+                  : `<circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/>`;
+  }
+  document.querySelector('.bday-art .conf').innerHTML = html;
+}
+// Салют из конфетти после отправки
+function confetti(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.createElement('canvas'); cv.className = 'confetti';
+  const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const box = $('frame').getBoundingClientRect(), cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+  const ps = Array.from({ length: 140 }, (_, i) => { const a = Math.random() * 6.28, v = 4 + Math.random() * 9;
+    return { x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, s: 5 + Math.random() * 6, r: Math.random() * 6, c: PARTY[i % 5], o: i % 3 === 0 }; });
+  const t0 = performance.now();
+  (function f(t){
+    const age = (t - t0) / 1000; g.clearRect(0, 0, W, H);
+    for (const p of ps) { p.vy += .3; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += .12;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = Math.max(0, 1 - Math.max(0, age - 1.8)); g.fillStyle = p.c;
+      if (p.o) { g.beginPath(); g.arc(0, 0, p.s / 2, 0, 7); g.fill(); } else g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      g.restore(); }
+    age < 2.8 ? requestAnimationFrame(f) : cv.remove();
+  })(t0);
+}
 let stream = null, rec = null, chunks = [], blob = null, url = null, t0 = 0, tick = null, sending = false;
 
 try { $('from').value = localStorage.getItem('vp-from') || ''; } catch {}
@@ -168,6 +220,7 @@ $('form').onsubmit = e => {
   .then(() => {
     sending = false;
     status('Готово! Поздравление отправлено. <a href="watch.html">Посмотреть все →</a>', 'ok');
+    confetti();
     blob = null;
     show('preview', false); show('again', false);
     if (stream) { show('live', true); show('recBtn', true); } else { show('empty', true); show('camOn', true); }
